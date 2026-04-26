@@ -4,7 +4,7 @@ A company-structured skill suite for Claude Code and Claude Desktop. Each depart
 
 ## What it is
 
-Orchesta organizes Claude Code skills as a company. Instead of a single general-purpose assistant, you get a set of focused agents: a Cybersecurity analyst, a Labor Relations specialist, a Treasury manager, a Data Protection Officer, and 33 more — each operating within the scope of their role and knowing when to involve other departments.
+Orchesta organizes Claude Code skills as a company. Instead of a single general-purpose assistant, you get a set of focused agents: a Cybersecurity analyst, a Labor Relations specialist, a Treasury manager, a Data Protection Officer, and 32 more — each operating within the scope of their role and knowing when to involve other departments.
 
 A console UI lets you select the department and role you want to work with and launches a dedicated Claude Code session for it. Multiple sessions can run in parallel.
 
