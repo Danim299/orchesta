@@ -20,6 +20,22 @@ jobs:
       - name: Run skill validation
         run: python scripts/validate_skills.py
 
+  validate-cli:
+    name: Validate CLI
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+
+      - name: Check syntax
+        run: node --check bin/orchesta.js
+
+      - name: Verify SKILLS list matches disk
+        run: node scripts/validate_cli.js
+
   lint:
     name: Lint Python
     runs-on: ubuntu-latest

@@ -1,5 +1,9 @@
 planner.md
 
+# Node
+node_modules/
+*.tgz
+
 # Python
 __pycache__/
 *.pyc

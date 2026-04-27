@@ -115,6 +115,30 @@ def strip_frontmatter(content: str) -> str:
     return content.strip()
 
 
+def select_skill() -> Optional[tuple[str, str, str]]:
+    """Returns (dept_label, role_name, skill_path) or None if cancelled."""
+    dept_choices = [
+        questionary.Choice(title=v["label"], value=k) for k, v in DEPARTMENTS.items()
+    ]
+    dept_key = questionary.select("Select department:", choices=dept_choices).ask()
+    if dept_key is None:
+        return None
+
+    dept = DEPARTMENTS[dept_key]
+
+    if not dept["roles"]:
+        return dept["label"], dept["label"], dept["skill"]
+
+    role_name = questionary.select(
+        f"Select role in {dept['label']}:",
+        choices=list(dept["roles"].keys()),
+    ).ask()
+    if role_name is None:
+        return None
+
+    return dept["label"], role_name, dept["roles"][role_name]
+
+
 def open_session(skill_path: str) -> Optional[subprocess.Popen]:
     skill_file = SKILLS_DIR / f"{skill_path}.md"
     if not skill_file.exists():
@@ -168,32 +192,47 @@ def show_sessions() -> None:
 
 
 def start_session() -> None:
-    dept_choices = [
-        questionary.Choice(title=v["label"], value=k) for k, v in DEPARTMENTS.items()
-    ]
-    dept_key = questionary.select("Select department:", choices=dept_choices).ask()
-    if dept_key is None:
+    result = select_skill()
+    if result is None:
         return
-
-    dept = DEPARTMENTS[dept_key]
-
-    if not dept["roles"]:
-        skill_path = dept["skill"]
-        role_name = dept["label"]
-    else:
-        role_name = questionary.select(
-            f"Select role in {dept['label']}:",
-            choices=list(dept["roles"].keys()),
-        ).ask()
-        if role_name is None:
-            return
-        skill_path = dept["roles"][role_name]
-
+    dept_label, role_name, skill_path = result
     proc = open_session(skill_path)
     sessions.append(
-        Session(department=dept["label"], role=role_name, skill_path=skill_path, process=proc)
+        Session(department=dept_label, role=role_name, skill_path=skill_path, process=proc)
     )
-    console.print(f"[green]Session launched: {dept['label']} / {role_name}[/green]")
+    console.print(f"[green]Session launched: {dept_label} / {role_name}[/green]")
+
+
+def install_skill() -> None:
+    result = select_skill()
+    if result is None:
+        return
+    dept_label, role_name, skill_path = result
+
+    project_path_str = questionary.text(
+        "Project directory:",
+        default=str(Path.cwd()),
+    ).ask()
+    if project_path_str is None:
+        return
+
+    project_path = Path(project_path_str).expanduser().resolve()
+    if not project_path.is_dir():
+        console.print(f"[red]Directory not found: {project_path}[/red]")
+        return
+
+    target = project_path / "CLAUDE.md"
+    if target.exists():
+        overwrite = questionary.confirm(
+            f"CLAUDE.md already exists in {project_path}. Overwrite?"
+        ).ask()
+        if not overwrite:
+            return
+
+    skill_file = SKILLS_DIR / f"{skill_path}.md"
+    content = strip_frontmatter(skill_file.read_text(encoding="utf-8"))
+    target.write_text(content, encoding="utf-8")
+    console.print(f"[green]Installed {dept_label} / {role_name} -> {target}[/green]")
 
 
 def main() -> None:
@@ -213,6 +252,7 @@ def main() -> None:
             "Action:",
             choices=[
                 questionary.Choice("Start new session", value="new"),
+                questionary.Choice("Install skill to project", value="install"),
                 questionary.Choice("View sessions", value="view"),
                 questionary.Choice("Exit", value="exit"),
             ],
@@ -222,6 +262,8 @@ def main() -> None:
             break
         elif action == "new":
             start_session()
+        elif action == "install":
+            install_skill()
         elif action == "view":
             show_sessions()
 

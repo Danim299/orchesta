@@ -1,0 +1,20 @@
+{
+  "name": "orchesta",
+  "version": "0.1.0",
+  "description": "Install Orchesta AI skills into your project as CLAUDE.md",
+  "keywords": ["claude", "claude-code", "ai", "skills", "agents"],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Danim299/orchesta.git"
+  },
+  "bin": {
+    "orchesta": "./bin/orchesta.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "bin/"
+  ]
+}

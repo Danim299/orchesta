@@ -6,24 +6,35 @@ A company-structured skill suite for Claude Code and Claude Desktop. Each depart
 
 Orchesta organizes Claude Code skills as a company. Instead of a single general-purpose assistant, you get a set of focused agents: a Cybersecurity analyst, a Labor Relations specialist, a Treasury manager, a Data Protection Officer, and 32 more — each operating within the scope of their role and knowing when to involve other departments.
 
-A console UI lets you select the department and role you want to work with and launches a dedicated Claude Code session for it. Multiple sessions can run in parallel.
+There are two ways to use Orchesta:
 
-## How it works
+- **Console UI** — interactive menu that launches a dedicated Claude Code session for a selected role
+- **npm CLI** — install any skill directly into an existing project with a single command
 
-1. Run `python main.py`
-2. Select a department and a role from the interactive menu
-3. A new terminal window opens with Claude Code running in a session pre-loaded with that role's skill
-4. Talk to the agent — it operates as that role, with its defined responsibilities and escalation paths
-5. Go back to the Orchesta menu and start additional sessions in parallel if needed
+## Install a skill into your project
 
-Each session is isolated: it runs in its own temporary directory with the role's skill loaded as `CLAUDE.md`. Claude Code reads this automatically on startup.
+```bash
+npx orchesta add it/software-engineering
+```
 
-## Requirements
+This fetches the skill from GitHub and writes it as `CLAUDE.md` in your current directory. Claude Code reads it automatically on the next session.
+
+List all available skills:
+
+```bash
+npx orchesta list
+```
+
+Requires Node.js 18 or higher.
+
+## Console UI
+
+### Requirements
 
 - Python 3.10 or higher
 - [Claude Code CLI](https://docs.anthropic.com/en/docs/claude-code) installed and authenticated
 
-## Installation
+### Installation
 
 ```bash
 git clone https://github.com/Danim299/orchesta.git
@@ -31,15 +42,19 @@ cd orchesta
 pip install -r requirements.txt
 ```
 
-## Usage
+### Usage
 
 ```bash
 python main.py
 ```
 
-Use the arrow keys to navigate. Select a department, then a role. Each selection opens a new terminal window with that agent ready to work.
+Use the arrow keys to navigate. The main menu offers three actions:
 
-To view all running sessions, choose "View sessions" from the main menu.
+- **Start new session** — select a department and role, opens a new terminal window with Claude Code running that agent
+- **Install skill to project** — select a role, enter a project directory, writes the skill as `CLAUDE.md` there
+- **View sessions** — shows all sessions started in this run with their current status
+
+Each session launched from the UI runs in an isolated temporary directory with the role's skill loaded as `CLAUDE.md`.
 
 ## Departments and roles
 
@@ -120,12 +135,6 @@ Step-by-step process with checklists and escalation paths.
 
 The format follows the conventions from [mattpocock/skills](https://github.com/mattpocock/skills): trigger-phrase descriptions, numbered workflows, checklists, and `Ask:` prompts for clarification points.
 
-Skills can also be used manually within any Claude Code session:
-
-```
-/role-slug
-```
-
 ## Contributing
 
 Contributions are welcome. If you want to add a new department, extend an existing skill, or improve the UI:
@@ -133,13 +142,17 @@ Contributions are welcome. If you want to add a new department, extend an existi
 1. Fork the repository
 2. Create a branch for your change
 3. Follow the existing skill format (frontmatter + H1 + Philosophy + numbered workflows)
-4. Open a pull request with a clear description of what the skill adds and why
+4. If you add or remove a skill file, update the `SKILLS` array in `bin/orchesta.js` to match
+5. Open a pull request with a clear description of what the skill adds and why
 
-All pull requests run the CI pipeline automatically. The skill validator checks that every `.md` file under `skills/` has valid frontmatter with `name` and `description` fields, and an H1 title. You can run it locally before opening a PR:
+All pull requests run the CI pipeline automatically. Run the validators locally before opening a PR:
 
 ```bash
 python scripts/validate_skills.py
+node scripts/validate_cli.js
 ```
+
+`validate_skills.py` checks that every `.md` file under `skills/` has valid frontmatter and an H1 title. `validate_cli.js` checks that the `SKILLS` array in `bin/orchesta.js` is in sync with the files on disk.
 
 ## Project structure
 
@@ -147,8 +160,12 @@ python scripts/validate_skills.py
 orchesta/
 ├── main.py
 ├── requirements.txt
+├── package.json
+├── bin/
+│   └── orchesta.js
 ├── scripts/
-│   └── validate_skills.py
+│   ├── validate_skills.py
+│   └── validate_cli.js
 ├── .github/
 │   └── workflows/
 │       └── ci.yml
